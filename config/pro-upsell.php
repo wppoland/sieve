@@ -17,10 +17,6 @@ return [
     'sellable'   => true,
     'price_from' => 29,
     'currency'   => 'EUR',
-    'lead'       => [
-        'en' => 'The modules below ship in the current PRO release.',
-        'pl' => 'Poniższe moduły są dostępne w bieżącym wydaniu PRO.',
-    ],
     'features'   => [
         [
             'en' => ['title' => 'Performance dashboard', 'desc' => 'Sieve > Performance: index row count, catalogue coverage, table size estimate, full re-index and filter-resolve benchmark.'],
