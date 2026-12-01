@@ -638,6 +638,58 @@ aside .sieve-app li {
 	color: var(--sieve-on-accent);
 }
 
+/* Sorting as toggle buttons; the pressed state is styled from aria-pressed. */
+.sieve-sort--buttons {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+	margin: 0;
+}
+
+.sieve-sort__label {
+	color: var(--sieve-muted);
+	font-size: 0.85rem;
+}
+
+.sieve-sort__buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem;
+}
+
+.sieve-sort__button {
+	min-block-size: 2.25rem;
+	padding: 0.4rem 0.8rem;
+	border: 1px solid var(--sieve-border);
+	border-radius: var(--sieve-radius);
+	background: var(--sieve-surface);
+	color: var(--sieve-text);
+	font: inherit;
+	font-size: 0.85rem;
+	cursor: pointer;
+	transition: background-color 0.12s var(--sieve-ease), border-color 0.12s var(--sieve-ease);
+}
+
+@media (hover: hover) {
+	.sieve-sort__button:hover {
+		border-color: var(--sieve-accent);
+	}
+}
+
+.sieve-sort__button[aria-pressed="true"] {
+	background: var(--sieve-accent);
+	border-color: var(--sieve-accent);
+	color: var(--sieve-on-accent);
+}
+
+@media (forced-colors: active) {
+	.sieve-sort__button[aria-pressed="true"] {
+		outline: 2px solid Highlight;
+		outline-offset: -2px;
+	}
+}
+
 .sieve-reset {
 	background: none;
 	border: none;
@@ -928,6 +980,9 @@ aside .sieve-results ul.products,
 }
 
 .sieve-page {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
 	min-width: 2.25rem;
 	padding: 0.4rem 0.6rem;
 	border: 1px solid var(--sieve-border);
@@ -935,7 +990,10 @@ aside .sieve-results ul.products,
 	color: var(--sieve-text);
 	border-radius: var(--sieve-radius);
 	cursor: pointer;
+	font-size: 0.9rem;
+	line-height: 1.4;
 	font-variant-numeric: tabular-nums;
+	text-decoration: none;
 	transition: background-color 0.12s var(--sieve-ease), border-color 0.12s var(--sieve-ease);
 }
 
@@ -985,7 +1043,6 @@ aside .sieve-results ul.products,
 		overflow-y: auto;
 		transform: translateX(-105%);
 		transition: transform 0.25s var(--sieve-ease);
-		box-shadow: 0 0 30px rgba(0, 0, 0, 0.25);
 	}
 
 	/* Tap-to-dismiss backdrop behind the open drawer. */
@@ -997,8 +1054,11 @@ aside .sieve-results ul.products,
 		background: rgba(17, 24, 39, 0.45);
 	}
 
+	/* The shadow only on the open drawer: on the closed one it showed as a
+	   dark strip along the left edge of the screen. */
 	.sieve-app.is-drawer-open .sieve-facets {
 		transform: translateX(0);
+		box-shadow: 0 0 30px rgba(0, 0, 0, 0.25);
 	}
 
 	.sieve-app.is-drawer-open .sieve-drawer-apply {

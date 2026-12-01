@@ -7,6 +7,7 @@ namespace Sieve\Service;
 defined('ABSPATH') || exit;
 
 use Sieve\Model\Facet;
+use Sieve\Support\FacetContext;
 use Sieve\Vendor\StorefrontKit\Filter\FacetFilterEngine;
 
 /**
@@ -20,6 +21,14 @@ use Sieve\Vendor\StorefrontKit\Filter\FacetFilterEngine;
 final class FilterEngine
 {
     private ?FacetFilterEngine $kitEngine = null;
+
+    /**
+     * The request being rendered, kept for the fragments the kit engine renders
+     * from page numbers alone (the pagination links carry the filter state).
+     *
+     * @var array{filters?: array<string, string>, orderby?: string, search?: string}
+     */
+    private array $request = [];
 
     public function __construct(
         private readonly Settings $settings,
@@ -38,6 +47,7 @@ final class FilterEngine
      */
     public function run(array $request): array
     {
+        $this->request = $request;
         $kit = $this->kitEngine();
 
         if ($kit instanceof FacetFilterEngine) {
@@ -216,6 +226,7 @@ final class FilterEngine
      */
     public function container(array $request): string
     {
+        $this->request = $request;
         $kit = $this->kitEngine();
 
         if ($kit instanceof FacetFilterEngine) {
@@ -267,8 +278,10 @@ final class FilterEngine
         return sprintf(
             '<div class="sieve-app%12$s" data-sieve-app%8$s%11$s style="--sieve-cols:%7$d">'
                 . '<form class="sieve-filters" data-sieve-form aria-label="%9$s">'
+                . '%13$s'
                 . '<button type="button" class="sieve-drawer-toggle" data-sieve-open aria-expanded="false">%1$s</button>'
                 . '<div class="sieve-facets" data-sieve-facets>%2$s</div>'
+                . '%14$s'
                 . '</form>'
                 . '<div class="sieve-main">'
                 . '<div class="sieve-toolbar" data-sieve-toolbar>%3$s</div>'
@@ -292,7 +305,30 @@ final class FilterEngine
             esc_attr__('Results pages', 'sieve'),
             $ctxAttr,
             $layoutClass,
+            $this->capture('sieve/before_facets', $context),
+            $this->capture('sieve/after_facets', $context),
         );
+    }
+
+    /**
+     * Output of a theme hook in the filter column. Fired on the server render
+     * only and kept outside [data-sieve-facets], so a filter update never wipes it.
+     *
+     * @param array<string, mixed> $context
+     */
+    private function capture(string $hook, array $context): string
+    {
+        ob_start();
+
+        /**
+         * Fires inside the filter form, before (sieve/before_facets) or after
+         * (sieve/after_facets) the facets list.
+         *
+         * @param array{is_shop: bool, category_id: int, user_roles: array<int, string>} $context Page context.
+         */
+        do_action($hook, FacetContext::normalize($context));
+
+        return (string) ob_get_clean();
     }
 
     /**
@@ -351,14 +387,24 @@ final class FilterEngine
                 . '<div class="sieve-toolbar__right">%2$s%3$s</div>'
                 . '<div class="sieve-chips" data-sieve-chips>%4$s</div>',
             esc_html($countText),
-            $this->renderSort($request['orderby']),
+            $this->renderSort($request),
             $this->renderReset($filters, $request['search']),
             $this->renderChips($facets, $filters, $request['search']),
         );
     }
 
-    private function renderSort(string $current): string
+    /**
+     * @param array{filters: array<string, string>, orderby: string, paged: int, search: string} $request
+     */
+    private function renderSort(array $request): string
     {
+        $current = $request['orderby'];
+        $config = $this->settings->all();
+
+        if ('buttons' === Settings::sortStyle($config['sort_style'] ?? null)) {
+            return $this->renderSortButtons($request, Settings::sortButtons($config['sort_buttons'] ?? null));
+        }
+
         $options = [
             '' => __('Default sorting', 'sieve'),
             'popularity' => __('Sort by popularity', 'sieve'),
@@ -384,6 +430,59 @@ final class FilterEngine
             esc_html__('Sort products', 'sieve'),
             esc_attr(UrlService::PREFIX . 'orderby'),
             $opts,
+        );
+    }
+
+    /**
+     * Sorting as a group of toggle buttons. Without JavaScript the small GET form
+     * submits the current filters with the chosen order; the pressed button
+     * submits an empty order, so pressing it again returns to default sorting.
+     *
+     * @param array{filters: array<string, string>, orderby: string, paged: int, search: string} $request
+     * @param array<int, string> $keys
+     */
+    private function renderSortButtons(array $request, array $keys): string
+    {
+        $labels = [
+            '' => __('Default', 'sieve'),
+            'popularity' => __('Popularity', 'sieve'),
+            'rating' => __('Rating', 'sieve'),
+            'date' => __('Latest', 'sieve'),
+            'price' => __('Price: low to high', 'sieve'),
+            'price-desc' => __('Price: high to low', 'sieve'),
+        ];
+        $current = $request['orderby'];
+        $name = UrlService::PREFIX . 'orderby';
+
+        $hidden = '';
+        foreach ($this->stateParams($request) as $key => $value) {
+            $hidden .= sprintf('<input type="hidden" name="%1$s" value="%2$s">', esc_attr($key), esc_attr($value));
+        }
+
+        $buttons = '';
+        foreach ($keys as $key) {
+            $pressed = $key === $current;
+            $buttons .= sprintf(
+                '<button type="submit" class="sieve-sort__button" name="%1$s" value="%2$s" data-sieve-sort-value="%3$s" aria-pressed="%4$s">%5$s</button>',
+                esc_attr($name),
+                esc_attr($pressed ? '' : $key),
+                esc_attr($key),
+                $pressed ? 'true' : 'false',
+                esc_html($labels[$key] ?? $key),
+            );
+        }
+
+        $labelId = wp_unique_id('sieve-sort-label-');
+
+        return sprintf(
+            '<form class="sieve-sort sieve-sort--buttons" method="get" action="" data-sieve-sort-buttons data-value="%1$s">%2$s'
+                . '<span class="sieve-sort__label" id="%3$s">%4$s</span>'
+                . '<div class="sieve-sort__buttons" role="group" aria-labelledby="%3$s">%5$s</div></form>',
+            esc_attr($current),
+            $hidden,
+            esc_attr($labelId),
+            esc_html__('Sort by:', 'sieve'),
+            $buttons,
         );
     }
 
@@ -458,17 +557,30 @@ final class FilterEngine
         );
     }
 
+    /**
+     * Page links with a real address (the active filters, search and sort plus
+     * sf_paged), so search engines can reach page 2 and beyond. The script
+     * intercepts plain clicks and loads the page in place.
+     */
     private function renderPagination(int $paged, int $maxPages): string
     {
         if ($maxPages < 2) {
             return '';
         }
 
+        $state = $this->stateParams($this->request);
+        $orderby = (string) ($this->request['orderby'] ?? '');
+        if ('' !== $orderby) {
+            $state[UrlService::PREFIX . 'orderby'] = $orderby;
+        }
+
         $links = '';
         for ($i = 1; $i <= $maxPages; $i++) {
+            $params = $i > 1 ? $state + [UrlService::PREFIX . 'paged' => (string) $i] : $state;
             $links .= sprintf(
-                '<button type="button" class="sieve-page%1$s" data-sieve-page="%2$d"%3$s>%4$s</button>',
+                '<a class="sieve-page%1$s" href="%2$s" data-sieve-page="%3$d"%4$s>%5$s</a>',
                 $i === $paged ? ' is-current' : '',
+                esc_url($this->href($params)),
                 $i,
                 $i === $paged ? ' aria-current="page"' : '',
                 esc_html(number_format_i18n($i)),
@@ -476,5 +588,57 @@ final class FilterEngine
         }
 
         return $links;
+    }
+
+    /**
+     * The filter state as URL params: other plugins' params on a page load,
+     * then every active facet and the search term. Empty when nothing is
+     * filtered, so an unfiltered page links to plain ?sf_paged=N addresses.
+     *
+     * @param array{filters?: array<string, string>, search?: string} $request
+     * @return array<string, string>
+     */
+    private function stateParams(array $request): array
+    {
+        $params = [];
+
+        if (! (defined('REST_REQUEST') && REST_REQUEST)) {
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only public URL state, nothing is changed.
+            $get = map_deep(wp_unslash($_GET), 'sanitize_text_field');
+            foreach (is_array($get) ? $get : [] as $key => $value) {
+                if (is_string($value) && '' !== $value && ! str_starts_with((string) $key, UrlService::PREFIX)) {
+                    $params[(string) $key] = $value;
+                }
+            }
+        }
+
+        foreach ($request['filters'] ?? [] as $slug => $value) {
+            $params[UrlService::PREFIX . $slug] = $value;
+        }
+
+        $search = (string) ($request['search'] ?? '');
+        if ('' !== $search) {
+            $params[UrlService::PREFIX . 'q'] = $search;
+        }
+
+        return $params;
+    }
+
+    /**
+     * A link to the current page with these params. The page load knows its own
+     * path; a REST render returns a relative "?..." link the script rewrites.
+     *
+     * @param array<string, string> $params
+     */
+    private function href(array $params): string
+    {
+        $path = '';
+        if (! (defined('REST_REQUEST') && REST_REQUEST) && isset($_SERVER['REQUEST_URI'])) {
+            $path = (string) wp_parse_url(esc_url_raw(wp_unslash($_SERVER['REQUEST_URI'])), PHP_URL_PATH);
+        }
+
+        $query = http_build_query($params, '', '&', PHP_QUERY_RFC3986);
+
+        return $path . ('' === $query ? ('' === $path ? '?' : '') : '?' . $query);
     }
 }
