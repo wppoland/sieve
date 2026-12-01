@@ -11,6 +11,7 @@ import {
 	Card,
 	CardBody,
 	CardHeader,
+	CheckboxControl,
 	Flex,
 	FlexBlock,
 	FlexItem,
@@ -48,6 +49,8 @@ interface Settings {
 	columns: number;
 	layout?: 'sidebar' | 'stacked' | 'inline';
 	zero_counts?: 'hide' | 'show';
+	sort_style?: 'select' | 'buttons';
+	sort_buttons?: string[];
 	appearance: Appearance;
 }
 
@@ -63,6 +66,15 @@ interface FacetTypeOption {
 	label: string;
 	help: string;
 }
+
+const SORT_BUTTON_OPTIONS = [
+	{ label: __( 'Default', 'sieve' ), value: '' },
+	{ label: __( 'Popularity', 'sieve' ), value: 'popularity' },
+	{ label: __( 'Rating', 'sieve' ), value: 'rating' },
+	{ label: __( 'Latest', 'sieve' ), value: 'date' },
+	{ label: __( 'Price: low to high', 'sieve' ), value: 'price' },
+	{ label: __( 'Price: high to low', 'sieve' ), value: 'price-desc' },
+];
 
 const TYPE_OPTIONS = [
 	{ label: __( 'Checkboxes', 'sieve' ), value: 'checkbox' },
@@ -531,6 +543,63 @@ function App() {
 								} )
 							}
 						/>
+					</div>
+					<div style={ { marginBottom: '1rem' } }>
+						<SelectControl
+							label={ __( 'Sorting', 'sieve' ) }
+							help={ __(
+								'Show the sort orders as a dropdown or as a row of buttons above the products.',
+								'sieve'
+							) }
+							value={ settings.sort_style ?? 'select' }
+							options={ [
+								{
+									label: __( 'Dropdown', 'sieve' ),
+									value: 'select',
+								},
+								{
+									label: __( 'Buttons', 'sieve' ),
+									value: 'buttons',
+								},
+							] }
+							onChange={ ( sortStyle: string ) =>
+								update( {
+									sort_style:
+										sortStyle as Settings[ 'sort_style' ],
+								} )
+							}
+						/>
+						{ 'buttons' === settings.sort_style &&
+							SORT_BUTTON_OPTIONS.map( ( option ) => {
+								const chosen = settings.sort_buttons ?? [
+									'popularity',
+									'price',
+									'price-desc',
+								];
+								return (
+									<CheckboxControl
+										key={ option.value }
+										label={ option.label }
+										checked={ chosen.includes(
+											option.value
+										) }
+										onChange={ ( on: boolean ) =>
+											update( {
+												sort_buttons:
+													SORT_BUTTON_OPTIONS.map(
+														( o ) => o.value
+													).filter( ( v ) =>
+														v === option.value
+															? on
+															: chosen.includes(
+																	v
+															  )
+													),
+											} )
+										}
+									/>
+								);
+							} ) }
 					</div>
 					<Flex gap={ 4 } align="flex-start">
 						<FlexItem style={ { flex: 1 } }>

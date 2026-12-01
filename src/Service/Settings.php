@@ -18,6 +18,11 @@ final class Settings
 {
     public const OPTION = 'sieve_settings';
 
+    /** Sort orders the results renderer understands ('' = default sorting). */
+    public const SORT_KEYS = ['', 'popularity', 'rating', 'date', 'price', 'price-desc'];
+
+    private const SORT_BUTTONS_DEFAULT = ['popularity', 'price', 'price-desc'];
+
     public function __construct(private readonly AppearanceService $appearance)
     {
     }
@@ -46,6 +51,8 @@ final class Settings
                 : $this->appearance->defaults(),
             'layout' => isset($stored['layout']) ? sanitize_key((string) $stored['layout']) : 'sidebar',
             'zero_counts' => self::zeroCounts($stored['zero_counts'] ?? null),
+            'sort_style' => self::sortStyle($stored['sort_style'] ?? null),
+            'sort_buttons' => self::sortButtons($stored['sort_buttons'] ?? null),
         ]);
     }
 
@@ -69,6 +76,8 @@ final class Settings
             // so the Filter layout choice fell back to Sidebar on every save.
             'layout' => isset($value['layout']) ? sanitize_key((string) $value['layout']) : 'sidebar',
             'zero_counts' => self::zeroCounts($value['zero_counts'] ?? null),
+            'sort_style' => self::sortStyle($value['sort_style'] ?? null),
+            'sort_buttons' => self::sortButtons($value['sort_buttons'] ?? null),
         ]);
     }
 
@@ -78,6 +87,28 @@ final class Settings
     public static function zeroCounts(mixed $value): string
     {
         return 'show' === $value ? 'show' : 'hide';
+    }
+
+    /**
+     * Sorting control in the toolbar: 'select' (the default) or 'buttons'.
+     */
+    public static function sortStyle(mixed $value): string
+    {
+        return 'buttons' === $value ? 'buttons' : 'select';
+    }
+
+    /**
+     * Sort orders shown as buttons, in the toolbar's own order. Unknown keys are
+     * dropped; an empty choice falls back to popularity and the two price orders.
+     *
+     * @return array<int, string>
+     */
+    public static function sortButtons(mixed $value): array
+    {
+        $chosen = is_array($value) ? array_map('strval', $value) : [];
+        $keys = array_values(array_intersect(self::SORT_KEYS, $chosen));
+
+        return [] === $keys ? self::SORT_BUTTONS_DEFAULT : $keys;
     }
 
     /**
@@ -171,6 +202,8 @@ final class Settings
             'appearance' => $this->appearance->defaults(),
             'layout' => 'sidebar',
             'zero_counts' => 'hide',
+            'sort_style' => 'select',
+            'sort_buttons' => self::SORT_BUTTONS_DEFAULT,
         ]);
     }
 }

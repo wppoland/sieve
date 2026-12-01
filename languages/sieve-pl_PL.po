@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: Plugins - Sieve &#8211; Faceted Filter for WooCommerce - "
 "Stable (latest release)\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/sieve\n"
-"POT-Creation-Date: 2026-11-19T21:25:33+00:00\n"
+"POT-Creation-Date: 2026-12-01T15:31:29+00:00\n"
 "PO-Revision-Date: 2026-08-14 14:01:49+0000\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
@@ -219,27 +219,28 @@ msgstr "Aktywne filtry"
 msgid "Star rating"
 msgstr "Ocena gwiazdkowa"
 
-#: src/Hook/AdminHooks.php:40 src/Hook/AdminHooks.php:41 build/admin.js:1
+#: src/Hook/AdminHooks.php:44 src/Hook/AdminHooks.php:52
+#: src/Hook/AdminHooks.php:53 build/admin.js:1
 msgid "Sieve"
 msgstr "Sieve"
 
 #. translators: %d: number of matching options.
-#: src/Hook/FrontendHooks.php:87
+#: src/Hook/FrontendHooks.php:102
 #, php-format
 msgid "%d options"
 msgstr "%d opcji"
 
-#: src/Hook/FrontendHooks.php:88
+#: src/Hook/FrontendHooks.php:103
 msgid "No matching options"
 msgstr "Brak pasujących opcji"
 
-#: src/Hook/FrontendHooks.php:89 src/Hook/FrontendHooks.php:137
+#: src/Hook/FrontendHooks.php:104 src/Hook/FrontendHooks.php:151
 msgid "Searching…"
 msgstr "Wyszukiwanie…"
 
 #. translators: %d: number of matching products (singular).
 #. translators: %d: number of products in a category.
-#: src/Hook/FrontendHooks.php:91 src/Service/SuggestService.php:275
+#: src/Hook/FrontendHooks.php:106 src/Service/SuggestService.php:275
 #, php-format
 msgid "%d product"
 msgid_plural "%d products"
@@ -248,49 +249,49 @@ msgstr[1] "%d produkty"
 msgstr[2] "%d produktów"
 
 #. translators: %d: number of matching products.
-#: src/Hook/FrontendHooks.php:93
+#: src/Hook/FrontendHooks.php:108
 #, php-format
 msgid "%d products"
 msgstr "%d produktów"
 
-#: src/Hook/FrontendHooks.php:94
+#: src/Hook/FrontendHooks.php:109
 msgid "No results"
 msgstr "Brak wyników"
 
-#: src/Hook/FrontendHooks.php:95 src/Service/FacetRenderer.php:360
+#: src/Hook/FrontendHooks.php:110 src/Service/FacetRenderer.php:360
 msgid "Product suggestions"
 msgstr "Sugestie produktów"
 
-#: src/Hook/FrontendHooks.php:96
+#: src/Hook/FrontendHooks.php:111
 msgid "Something went wrong while updating products. Please try again."
 msgstr "Coś poszło nie tak podczas aktualizacji produktów. Spróbuj ponownie."
 
-#: src/Hook/FrontendHooks.php:97
+#: src/Hook/FrontendHooks.php:112
 msgid "Retry"
 msgstr "Ponów"
 
-#: src/Hook/FrontendHooks.php:135 src/Service/ResultsRenderer.php:153
+#: src/Hook/FrontendHooks.php:149 src/Service/ResultsRenderer.php:153
 msgid "No products found."
 msgstr "Nie znaleziono produktów."
 
-#: src/Hook/FrontendHooks.php:136
+#: src/Hook/FrontendHooks.php:150
 msgid "View all results"
 msgstr "Zobacz wszystkie wyniki"
 
-#: src/Hook/FrontendHooks.php:138
+#: src/Hook/FrontendHooks.php:152
 msgid "Products"
 msgstr "Produkty"
 
-#: src/Hook/FrontendHooks.php:139
+#: src/Hook/FrontendHooks.php:153
 msgid "Categories"
 msgstr "Kategorie"
 
-#: src/Hook/FrontendHooks.php:140
+#: src/Hook/FrontendHooks.php:154
 msgid "1 result found"
 msgstr "Znaleziono 1 wynik"
 
 #. translators: %d: number of search results found.
-#: src/Hook/FrontendHooks.php:142
+#: src/Hook/FrontendHooks.php:156
 #, php-format
 msgid "%d results found"
 msgstr "Znaleziono wyników: %d"
@@ -308,29 +309,29 @@ msgid "Product brand"
 msgstr "Marka produktu"
 
 #. translators: %s: attribute label.
-#: src/Service/FacetCatalog.php:33
+#: src/Service/FacetCatalog.php:36
 #, php-format
 msgid "Attribute: %s"
 msgstr "Atrybut: %s"
 
-#: src/Service/FacetCatalog.php:39 src/Service/Settings.php:152
+#: src/Service/FacetCatalog.php:42 src/Service/Settings.php:183
 msgid "Price"
 msgstr "Cena"
 
-#: src/Service/FacetCatalog.php:40
+#: src/Service/FacetCatalog.php:43
 msgid "Stock status"
 msgstr "Stan magazynowy"
 
-#: src/Service/FacetCatalog.php:41 src/Service/FacetRenderer.php:113
-#: src/Service/Settings.php:164
+#: src/Service/FacetCatalog.php:44 src/Service/FacetRenderer.php:113
+#: src/Service/Settings.php:195
 msgid "On sale"
 msgstr "W promocji"
 
-#: src/Service/FacetCatalog.php:42
+#: src/Service/FacetCatalog.php:45
 msgid "Average rating"
 msgstr "Średnia ocena"
 
-#: src/Service/FacetCatalog.php:43 build/admin.js:1
+#: src/Service/FacetCatalog.php:46 build/admin.js:1
 msgid "Search box"
 msgstr "Pole wyszukiwania"
 
@@ -442,60 +443,88 @@ msgid "Filter by average rating. Renders as selectable options."
 msgstr ""
 "Filtruj według średniej oceny. Wyświetla się jako lista opcji do wyboru."
 
-#: src/Service/FilterEngine.php:251
+#: src/Service/FilterEngine.php:296
 msgid "Filters"
 msgstr "Filtry"
 
-#: src/Service/FilterEngine.php:256
+#: src/Service/FilterEngine.php:301
 msgid "Show results"
 msgstr "Pokaż wyniki"
 
-#: src/Service/FilterEngine.php:259
+#: src/Service/FilterEngine.php:304
 msgid "Product filters"
 msgstr "Filtry produktów"
 
-#: src/Service/FilterEngine.php:260
+#: src/Service/FilterEngine.php:305
 msgid "Results pages"
 msgstr "Strony wyników"
 
-#: src/Service/FilterEngine.php:330
+#: src/Service/FilterEngine.php:409
 msgid "Default sorting"
 msgstr "Sortowanie domyślne"
 
-#: src/Service/FilterEngine.php:331
+#: src/Service/FilterEngine.php:410
 msgid "Sort by popularity"
 msgstr "Sortuj według popularności"
 
-#: src/Service/FilterEngine.php:332
+#: src/Service/FilterEngine.php:411
 msgid "Sort by average rating"
 msgstr "Sortuj według średniej oceny"
 
-#: src/Service/FilterEngine.php:333
+#: src/Service/FilterEngine.php:412
 msgid "Sort by latest"
 msgstr "Sortuj według najnowszych"
 
-#: src/Service/FilterEngine.php:334
+#: src/Service/FilterEngine.php:413
 msgid "Sort by price: low to high"
 msgstr "Sortuj według ceny: od najniższej"
 
-#: src/Service/FilterEngine.php:335
+#: src/Service/FilterEngine.php:414
 msgid "Sort by price: high to low"
 msgstr "Sortuj według ceny: od najwyższej"
 
-#: src/Service/FilterEngine.php:351
+#: src/Service/FilterEngine.php:430
 msgid "Sort products"
 msgstr "Sortuj produkty"
 
-#: src/Service/FilterEngine.php:368
+#: src/Service/FilterEngine.php:447 build/admin.js:1
+msgid "Default"
+msgstr "Domyślny"
+
+#: src/Service/FilterEngine.php:448 build/admin.js:1
+msgid "Popularity"
+msgstr "Popularność"
+
+#: src/Service/FilterEngine.php:449 build/admin.js:1
+msgid "Rating"
+msgstr "Ocena"
+
+#: src/Service/FilterEngine.php:450 build/admin.js:1
+msgid "Latest"
+msgstr "Najnowsze"
+
+#: src/Service/FilterEngine.php:451 build/admin.js:1
+msgid "Price: low to high"
+msgstr "Cena rosnąco"
+
+#: src/Service/FilterEngine.php:452 build/admin.js:1
+msgid "Price: high to low"
+msgstr "Cena malejąco"
+
+#: src/Service/FilterEngine.php:484
+msgid "Sort by:"
+msgstr "Sortuj:"
+
+#: src/Service/FilterEngine.php:500
 msgid "Clear all"
 msgstr "Wyczyść wszystko"
 
-#: src/Service/FilterEngine.php:409
+#: src/Service/FilterEngine.php:541
 msgid "Active filters:"
 msgstr "Aktywne filtry:"
 
 #. translators: %s: the active filter being removed.
-#: src/Service/FilterEngine.php:424
+#: src/Service/FilterEngine.php:556
 #, php-format
 msgid "Remove filter: %s"
 msgstr "Usuń filtr: %s"
@@ -527,17 +556,13 @@ msgstr[2] "%s produktów"
 msgid "Product search results"
 msgstr "Wyniki wyszukiwania produktów"
 
-#: src/Service/Settings.php:146 build/admin.js:1
+#: src/Service/Settings.php:177 build/admin.js:1
 msgid "Category"
 msgstr "Kategoria"
 
-#: src/Service/Settings.php:158
+#: src/Service/Settings.php:189
 msgid "Availability"
 msgstr "Dostępność"
-
-#: build/admin.js:1
-msgid "Default"
-msgstr "Domyślny"
 
 #: build/admin.js:1
 msgid "Minimal"
@@ -784,6 +809,19 @@ msgstr "Ukryj"
 #: build/admin.js:1
 msgid "Show dimmed"
 msgstr "Pokaż wyszarzone"
+
+#: build/admin.js:1
+msgid "Sorting"
+msgstr "Sortowanie"
+
+#: build/admin.js:1
+msgid ""
+"Show the sort orders as a dropdown or as a row of buttons above the products."
+msgstr "Pokaż sposoby sortowania jako listę wyboru albo jako rząd przycisków nad produktami."
+
+#: build/admin.js:1
+msgid "Buttons"
+msgstr "Przyciski"
 
 #: build/admin.js:1
 msgid "Products per page"

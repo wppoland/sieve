@@ -130,6 +130,17 @@ Yes. Sieve builds a product filter index, so AJAX filter requests do not need to
 = How do I add the filter to a page? =
 Use the `[sieve]` shortcode or the "Sieve Filter" block. Both render the facets, the results grid, sorting, active-filter chips and pagination together.
 
+= Can sorting be shown as buttons? =
+Yes. In the Sieve settings, set Sorting to Buttons and tick the sort orders to show (for example popularity and the two price orders). The buttons work with the keyboard, keep the `sf_orderby` parameter in the address, and still sort the products when JavaScript is off.
+
+= Can search engines reach page 2 and beyond? =
+Yes. Page numbers are links to a real address, for example `?sf_paged=2`, with the active filters, search and sorting added only when they are set. The page loads that results page directly; with JavaScript the click updates the grid in place.
+
+= Can a theme add content to the filter column? =
+Yes, with two actions fired inside the filter form on the page load: `sieve/before_facets` before the facets list and `sieve/after_facets` after it. Both receive the page context (`is_shop`, `category_id`, `user_roles`). The output stays in place when the filters update. Example:
+
+`add_action( 'sieve/before_facets', function ( $context ) { echo '<h2>Categories</h2>'; } );`
+
 = How do I add the predictive search box? =
 Use the `[sieve_search]` shortcode or the "Sieve Search" block. As shoppers type, a dropdown shows matching products with thumbnails and prices; it is fully keyboard accessible and falls back to the standard product search when JavaScript is unavailable.
 
@@ -165,6 +176,13 @@ This uses Vite (admin and front-end scripts) and @wordpress/scripts (blocks). Th
 Sieve is fully translatable and ships the `sieve.pot` template. Translations are delivered by WordPress.org language packs from translate.wordpress.org, which is where Polish, German and Spanish are being contributed; the package itself carries no compiled translation files.
 
 == Changelog ==
+
+= 1.4.0 =
+* New: sorting can be shown as a row of toggle buttons instead of the dropdown, with the sort orders you choose. Without JavaScript the buttons still sort the products.
+* New: page numbers are links to a real address (`?sf_paged=2`, plus the active filters, search and sorting), so search engines can reach every page of results.
+* New: `sieve/before_facets` and `sieve/after_facets` actions let a theme add content, such as a category tree or a heading, to the filter column.
+* Fixed: a form inside a product card in the results (for example a sample order or add to cart form) could not be submitted, because the filter script blocked every form in the filter area.
+* Fixed: on phones the closed filter drawer left a dark shadow strip along the left edge of the screen.
 
 = 1.3.12 =
 * Removed an unused field from the PRO notice config that still carried old release wording.

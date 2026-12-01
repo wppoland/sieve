@@ -82,6 +82,12 @@ ready( () => {
 
 function setup( app: HTMLElement ): void {
 	let timer: number | undefined;
+	// A page link opened directly (?sf_paged=3) renders that page; keep it as
+	// the state so a retry or a sort change starts from the right place.
+	app.dataset.paged =
+		new URLSearchParams( window.location.search ).get(
+			`${ PREFIX }paged`
+		) ?? '1';
 
 	const schedule = ( resetPage: boolean ): void => {
 		if ( resetPage ) {
@@ -137,7 +143,14 @@ function setup( app: HTMLElement ): void {
 		}
 	} );
 
-	app.addEventListener( 'submit', ( event ) => event.preventDefault() );
+	// Only Sieve's own forms: a form inside a product card (a sample order,
+	// add to cart) must submit normally.
+	app.addEventListener( 'submit', ( event ) => {
+		const form = event.target as HTMLElement;
+		if ( form.matches( '[data-sieve-form], [data-sieve-sort-buttons]' ) ) {
+			event.preventDefault();
+		}
+	} );
 
 	app.addEventListener( 'click', ( event ) => onClick( app, event ) );
 
@@ -452,8 +465,31 @@ function onClick( app: HTMLElement, event: Event ): void {
 		return;
 	}
 
+	const sortButton = el.closest< HTMLElement >( '[data-sieve-sort-value]' );
+	if ( sortButton ) {
+		event.preventDefault();
+		const value = sortButton.dataset.sieveSortValue ?? '';
+		// Pressing the active order again returns to default sorting.
+		setSort( app, value === getSort( app ) ? '' : value );
+		app.dataset.paged = '1';
+		run( app );
+		return;
+	}
+
 	const page = el.closest< HTMLElement >( '[data-sieve-page]' );
 	if ( page ) {
+		// Page numbers are real links: a modified or middle click opens the
+		// address in a new tab the way any link does.
+		const mouse = event as MouseEvent;
+		if (
+			mouse.button > 0 ||
+			mouse.metaKey ||
+			mouse.ctrlKey ||
+			mouse.shiftKey ||
+			mouse.altKey
+		) {
+			return;
+		}
 		event.preventDefault();
 		app.dataset.paged = page.dataset.sievePage ?? '1';
 		run( app );
@@ -757,10 +793,46 @@ function resetAll( app: HTMLElement ): void {
 			syncRange( range );
 		}
 	);
-	const sort = app.querySelector< HTMLSelectElement >( '[data-sieve-sort]' );
-	if ( sort ) {
-		sort.value = '';
+	setSort( app, '' );
+}
+
+/**
+ * The chosen sort order, from the select or the sort buttons.
+ * @param app
+ */
+function getSort( app: HTMLElement ): string {
+	const select =
+		app.querySelector< HTMLSelectElement >( '[data-sieve-sort]' );
+	if ( select ) {
+		return select.value;
 	}
+	return (
+		app.querySelector< HTMLElement >( '[data-sieve-sort-buttons]' )?.dataset
+			.value ?? ''
+	);
+}
+
+function setSort( app: HTMLElement, value: string ): void {
+	const select =
+		app.querySelector< HTMLSelectElement >( '[data-sieve-sort]' );
+	if ( select ) {
+		select.value = value;
+	}
+	const group = app.querySelector< HTMLElement >(
+		'[data-sieve-sort-buttons]'
+	);
+	if ( ! group ) {
+		return;
+	}
+	group.dataset.value = value;
+	group
+		.querySelectorAll< HTMLElement >( '[data-sieve-sort-value]' )
+		.forEach( ( button ) => {
+			button.setAttribute(
+				'aria-pressed',
+				String( button.dataset.sieveSortValue === value )
+			);
+		} );
 }
 
 /**
@@ -799,9 +871,9 @@ function collectQuery( app: HTMLElement ): Record< string, string > {
 		query[ name ] = values.join( ',' );
 	} );
 
-	const sort = app.querySelector< HTMLSelectElement >( '[data-sieve-sort]' );
-	if ( sort?.value ) {
-		query[ `${ PREFIX }orderby` ] = sort.value;
+	const sort = getSort( app );
+	if ( sort ) {
+		query[ `${ PREFIX }orderby` ] = sort;
 	}
 
 	const paged = app.dataset.paged ?? '1';
@@ -839,11 +911,7 @@ function hydrateFromUrl( app: HTMLElement ): void {
 			return;
 		}
 		if ( 'orderby' === name ) {
-			const sort =
-				app.querySelector< HTMLSelectElement >( '[data-sieve-sort]' );
-			if ( sort ) {
-				sort.value = value;
-			}
+			setSort( app, value );
 			return;
 		}
 		applyValueToFacet( app, name, value );
@@ -975,6 +1043,7 @@ async function run( app: HTMLElement, pushHistory = true ): Promise< void > {
 			return; // stale after the yield boundary
 		}
 		applyFragments( app, payload );
+		linkPages( app, query );
 
 		if ( pushHistory ) {
 			updateHistory( query );
@@ -1195,6 +1264,14 @@ function setHtml( app: HTMLElement, selector: string, html: string ): void {
 }
 
 function updateHistory( query: Record< string, string > ): void {
+	window.history.pushState( {}, '', urlFor( query ) );
+}
+
+/**
+ * This page's address with the given Sieve params, keeping other plugins' params.
+ * @param query
+ */
+function urlFor( query: Record< string, string > ): string {
 	const params = new URLSearchParams( window.location.search );
 	[ ...params.keys() ].forEach( ( key ) => {
 		if ( key.startsWith( PREFIX ) ) {
@@ -1207,8 +1284,35 @@ function updateHistory( query: Record< string, string > ): void {
 		}
 	} );
 	const qs = params.toString();
-	const url = qs
+	return qs
 		? `${ window.location.pathname }?${ qs }`
 		: window.location.pathname;
-	window.history.pushState( {}, '', url );
+}
+
+/**
+ * Point the swapped-in page links at this page's own address. The REST render
+ * cannot know it, so it sends relative links.
+ * @param app
+ * @param query
+ */
+function linkPages( app: HTMLElement, query: Record< string, string > ): void {
+	const state: Record< string, string > = {};
+	Object.entries( query ).forEach( ( [ key, value ] ) => {
+		if (
+			! key.startsWith( `${ PREFIX }ctx_` ) &&
+			`${ PREFIX }paged` !== key
+		) {
+			state[ key ] = value;
+		}
+	} );
+	app.querySelectorAll< HTMLAnchorElement >( 'a[data-sieve-page]' ).forEach(
+		( link ) => {
+			const page = link.dataset.sievePage ?? '1';
+			link.href = urlFor(
+				'1' === page
+					? state
+					: { ...state, [ `${ PREFIX }paged` ]: page }
+			);
+		}
+	);
 }
