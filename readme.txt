@@ -1,6 +1,6 @@
 === Sieve - Faceted Filter for WooCommerce ===
 Contributors: motylanogha
-Tags: woocommerce, filter, faceted search, product filter, ajax filter
+Tags: product filter, woocommerce product filter, woocommerce filter, ajax filter, faceted search
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.1
