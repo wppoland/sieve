@@ -1063,3 +1063,23 @@ msgstr "producto"
 
 #~ msgid "product"
 #~ msgstr "product"
+
+#. translators: %s: amount, e.g. "50 zl".
+#: src/Service/FacetRenderer.php
+#, php-format
+msgid "From %s"
+msgstr "Desde %s"
+
+#. translators: %s: amount, e.g. "300 zl".
+#: src/Service/FacetRenderer.php
+#, php-format
+msgid "To %s"
+msgstr "Hasta %s"
+
+#: resources/js/admin/index.tsx
+msgid "Thresholds"
+msgstr "Umbrales"
+
+#: resources/js/admin/index.tsx
+msgid "Optional, comma separated (e.g. 50, 100, 200). Shoppers then pick \"From\" and \"To\" from these values instead of typing."
+msgstr "Opcional, separados por comas (p. ej., 50, 100, 200). Los clientes eligen \"Desde\" y \"Hasta\" entre estos valores en lugar de escribirlos."
