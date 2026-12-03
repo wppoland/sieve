@@ -40,3 +40,25 @@ export function clampPair(
 export function percent( value: number, min: number, max: number ): number {
 	return max > min ? ( ( value - min ) / ( max - min ) ) * 100 : 0;
 }
+
+/**
+ * The threshold a dragged thumb lands on when the range offers presets: the
+ * highest one at or below the value for "from", the lowest one at or above it
+ * for "to", so the filter never narrows past where the thumb was let go.
+ * @param values sorted or not, at least one
+ * @param value
+ * @param side
+ */
+export function snap(
+	values: number[],
+	value: number,
+	side: 'min' | 'max'
+): number {
+	const sorted = [ ...values ].sort( ( a, b ) => a - b );
+	if ( 'min' === side ) {
+		const below = sorted.filter( ( v ) => v <= value );
+		return below.length ? below[ below.length - 1 ] : sorted[ 0 ];
+	}
+	const above = sorted.filter( ( v ) => v >= value );
+	return above.length ? above[ 0 ] : sorted[ sorted.length - 1 ];
+}

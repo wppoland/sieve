@@ -8,7 +8,7 @@
  * yields to the main thread to protect INP.
  */
 import '../../css/frontend.css';
-import { clampPair, percent } from './range';
+import { clampPair, percent, snap } from './range';
 
 interface SieveData {
 	restUrl: string;
@@ -707,9 +707,31 @@ function onThumb( thumb: HTMLInputElement ): void {
 		parseFloat( range.dataset.max ?? '0' ),
 		moved
 	);
-	minEl.value = String( lo );
-	maxEl.value = String( hi );
+	minEl.value = String( atOption( minEl, lo, 'min' ) );
+	maxEl.value = String( atOption( maxEl, hi, 'max' ) );
 	syncRange( range );
+}
+
+/**
+ * A number field takes any value; a preset select (range with thresholds)
+ * only one of its options, so the thumb's value snaps to the nearest one.
+ * @param el
+ * @param value
+ * @param side
+ */
+function atOption(
+	el: HTMLInputElement | HTMLSelectElement,
+	value: number,
+	side: 'min' | 'max'
+): number {
+	if ( ! ( el instanceof HTMLSelectElement ) || ! el.options.length ) {
+		return value;
+	}
+	return snap(
+		Array.from( el.options, ( o ) => parseFloat( o.value ) ),
+		value,
+		side
+	);
 }
 
 function removeFilter( app: HTMLElement, slug: string, value: string ): void {

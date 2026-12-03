@@ -1031,3 +1031,23 @@ msgstr "produkt"
 #, php-format
 #~ msgid "od %d zł/rok"
 #~ msgstr "od %d zł/rok"
+
+#. translators: %s: amount, e.g. "50 zl".
+#: src/Service/FacetRenderer.php
+#, php-format
+msgid "From %s"
+msgstr "Od %s"
+
+#. translators: %s: amount, e.g. "300 zl".
+#: src/Service/FacetRenderer.php
+#, php-format
+msgid "To %s"
+msgstr "Do %s"
+
+#: resources/js/admin/index.tsx
+msgid "Thresholds"
+msgstr "Progi"
+
+#: resources/js/admin/index.tsx
+msgid "Optional, comma separated (e.g. 50, 100, 200). Shoppers then pick \"From\" and \"To\" from these values instead of typing."
+msgstr "Opcjonalnie, po przecinku (np. 50, 100, 200). Klient wybiera wtedy \"Od\" i \"Do\" z tych wartości zamiast je wpisywać."

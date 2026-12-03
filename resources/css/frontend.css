@@ -385,6 +385,14 @@ aside .sieve-app li {
 	box-shadow: 0 0 0 3px var(--sieve-accent-soft);
 }
 
+/* Threshold selects ("From 50", "To 300"): two equal halves, a full touch target. */
+.sieve-range__select {
+	flex: 1 1 0;
+	min-width: 0;
+	min-height: 2.75rem;
+	cursor: pointer;
+}
+
 .sieve-range__sep {
 	color: var(--sieve-muted);
 	font-weight: 600;
