@@ -1095,3 +1095,11 @@ msgstr ""
 
 #~ msgid "product"
 #~ msgstr "product"
+
+#: src/Service/FilterEngine.php
+msgid "Previous page"
+msgstr "Vorherige Seite"
+
+#: src/Service/FilterEngine.php
+msgid "Next page"
+msgstr "Nächste Seite"

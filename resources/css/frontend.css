@@ -1016,6 +1016,17 @@ aside .sieve-results ul.products,
 	color: var(--sieve-on-accent);
 }
 
+.sieve-page--prev svg {
+	transform: scaleX(-1);
+}
+
+.sieve-page-gap {
+	align-self: center;
+	min-width: 1.5rem;
+	color: var(--sieve-muted, currentColor);
+	text-align: center;
+}
+
 /* ---- Focus visibility (WCAG 2.2) ---- */
 .sieve-app :focus-visible {
 	outline: 2px solid var(--sieve-accent);

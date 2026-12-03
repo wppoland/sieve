@@ -4,7 +4,7 @@ Tags: product filter, woocommerce product filter, woocommerce filter, ajax filte
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.5.0
+Stable tag: 1.5.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -176,6 +176,9 @@ This uses Vite (admin and front-end scripts) and @wordpress/scripts (blocks). Th
 Sieve is fully translatable and ships the `sieve.pot` template. Translations are delivered by WordPress.org language packs from translate.wordpress.org, which is where Polish, German and Spanish are being contributed; the package itself carries no compiled translation files.
 
 == Changelog ==
+
+= 1.5.1 =
+* Fixed: a long result list printed a link for every page (17 pages wrapped onto two rows). Pagination now shows the first and last page, the pages around the current one with "..." between, and previous and next arrows.
 
 = 1.5.0 =
 * New: a price (or other range) filter can offer fixed thresholds. Enter them in the filter's "Thresholds" field (for example 50, 100, 200) and shoppers pick "From" and "To" from two dropdowns instead of typing numbers. The slider stays and snaps to the thresholds. Leave the field empty to keep the number inputs.
