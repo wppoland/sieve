@@ -574,20 +574,50 @@ final class FilterEngine
             $state[UrlService::PREFIX . 'orderby'] = $orderby;
         }
 
-        $links = '';
-        for ($i = 1; $i <= $maxPages; $i++) {
+        $link = function (int $i, string $class, string $label, string $attrs = '') use ($state): string {
             $params = $i > 1 ? $state + [UrlService::PREFIX . 'paged' => (string) $i] : $state;
-            $links .= sprintf(
-                '<a class="sieve-page%1$s" href="%2$s" data-sieve-page="%3$d"%4$s>%5$s</a>',
-                $i === $paged ? ' is-current' : '',
-                esc_url($this->href($params)),
-                $i,
-                $i === $paged ? ' aria-current="page"' : '',
-                esc_html(number_format_i18n($i)),
-            );
+            return sprintf('<a class="%1$s" href="%2$s" data-sieve-page="%3$d"%4$s>%5$s</a>', $class, esc_url($this->href($params)), $i, $attrs, $label);
+        };
+        $chevron = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+
+        $links = $paged > 1
+            ? $link($paged - 1, 'sieve-page sieve-page--prev', '<span class="screen-reader-text">' . esc_html__('Previous page', 'sieve') . '</span>' . $chevron)
+            : '';
+        foreach (self::pageWindow($paged, $maxPages) as $i) {
+            $links .= 0 === $i
+                ? '<span class="sieve-page-gap" aria-hidden="true">...</span>'
+                : $link($i, 'sieve-page' . ($i === $paged ? ' is-current' : ''), esc_html(number_format_i18n($i)), $i === $paged ? ' aria-current="page"' : '');
+        }
+        if ($paged < $maxPages) {
+            $links .= $link($paged + 1, 'sieve-page sieve-page--next', '<span class="screen-reader-text">' . esc_html__('Next page', 'sieve') . '</span>' . $chevron);
         }
 
         return $links;
+    }
+
+    /**
+     * Page numbers to show: the first, the last and two around the current one,
+     * 0 where a run is skipped. Seventeen pages used to print seventeen links
+     * that wrapped onto two rows.
+     *
+     * @return list<int>
+     */
+    public static function pageWindow(int $paged, int $maxPages): array
+    {
+        $pages = [];
+        $last  = 0;
+        for ($i = 1; $i <= $maxPages; $i++) {
+            if (1 === $i || $maxPages === $i || abs($i - $paged) <= 1 || ($paged <= 3 && $i <= 4) || ($paged >= $maxPages - 2 && $i >= $maxPages - 3)) {
+                if ($i - $last === 2) {
+                    $pages[] = $i - 1; // a gap of one page shows the page, not "..."
+                } elseif ($i - $last > 2) {
+                    $pages[] = 0;
+                }
+                $pages[] = $i;
+                $last    = $i;
+            }
+        }
+        return $pages;
     }
 
     /**
