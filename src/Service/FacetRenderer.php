@@ -310,6 +310,10 @@ final class FacetRenderer
             );
         }
 
+        if ([] !== $facet->presets) {
+            return $this->renderRangePresets($facet, $current, $min, $max, $curMin, $curMax, $slider);
+        }
+
         return sprintf(
             '<div class="sieve-range" data-min="%1$s" data-max="%2$s">%10$s'
                 . '<div class="sieve-range__inputs">'
@@ -332,6 +336,72 @@ final class FacetRenderer
             esc_html__('Maximum price', 'sieve'),
             $slider,
         );
+    }
+
+    /**
+     * The range with the facet's thresholds as two native selects ("From 50",
+     * "To 300") instead of the number inputs: one tap on a phone, no typing.
+     * They carry the number inputs' classes, so the hidden value, the URL state,
+     * the no-JS form and the slider keep working unchanged; a dragged thumb
+     * snaps to the nearest threshold (frontend script). Thresholds outside the
+     * bounds are left out; a value from the URL that is not a threshold stays
+     * selectable, so the current filter is never lost.
+     */
+    private function renderRangePresets(Facet $facet, string $current, float $min, float $max, float $curMin, float $curMax, string $slider): string
+    {
+        $inner = array_values(array_filter($facet->presets, static fn (float $v): bool => $v > $min && $v < $max));
+        $from = array_values(array_unique(array_merge([$min], $inner, [$curMin]), SORT_NUMERIC));
+        $to = array_values(array_unique(array_merge([$max], $inner, [$curMax]), SORT_NUMERIC));
+        sort($from, SORT_NUMERIC);
+        rsort($to, SORT_NUMERIC);
+
+        $options = function (array $values, float $chosen, string $format) use ($facet): string {
+            $html = '';
+            foreach ($values as $value) {
+                $html .= sprintf(
+                    '<option value="%1$s"%2$s>%3$s</option>',
+                    esc_attr((string) $value),
+                    (float) $value === $chosen ? ' selected' : '',
+                    esc_html(sprintf($format, $this->rangeLabel($facet, (float) $value)))
+                );
+            }
+            return $html;
+        };
+
+        return sprintf(
+            '<div class="sieve-range sieve-range--presets" data-min="%1$s" data-max="%2$s">%9$s'
+                . '<div class="sieve-range__inputs">'
+                . '<label class="screen-reader-text" for="sieve-%3$s-min">%7$s</label>'
+                . '<select id="sieve-%3$s-min" class="sieve-range__min sieve-range__select">%4$s</select>'
+                . '<label class="screen-reader-text" for="sieve-%3$s-max">%8$s</label>'
+                . '<select id="sieve-%3$s-max" class="sieve-range__max sieve-range__select">%5$s</select>'
+                . '</div>'
+                . '<input type="hidden" name="%6$s" class="sieve-range__value" value="%10$s">'
+                . '</div>',
+            esc_attr((string) $min),
+            esc_attr((string) $max),
+            esc_attr($facet->slug),
+            /* translators: %s: amount, e.g. "50 zl". */
+            $options($from, $curMin, __('From %s', 'sieve')),
+            /* translators: %s: amount, e.g. "300 zl". */
+            $options($to, $curMax, __('To %s', 'sieve')),
+            esc_attr(UrlService::PREFIX . $facet->slug),
+            esc_html__('Minimum price', 'sieve'),
+            esc_html__('Maximum price', 'sieve'),
+            $slider,
+            esc_attr($current),
+        );
+    }
+
+    /** An amount as the shop shows it, without decimals for whole numbers; a plain number off WooCommerce. */
+    private function rangeLabel(Facet $facet, float $value): string
+    {
+        if ($facet->isPrice() && function_exists('wc_price')) {
+            $decimals = floor($value) === $value ? 0 : 2;
+            return trim(html_entity_decode(wp_strip_all_tags(wc_price($value, ['decimals' => $decimals])), ENT_QUOTES, 'UTF-8'));
+        }
+
+        return number_format_i18n($value, floor($value) === $value ? 0 : 2);
     }
 
     /**

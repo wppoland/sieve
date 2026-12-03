@@ -41,6 +41,8 @@ interface Facet {
 	label: string;
 	type: string;
 	source: string;
+	// Stored as numbers; held as the typed text while it is being edited.
+	presets?: number[] | string;
 }
 
 interface Settings {
@@ -777,6 +779,25 @@ function App() {
 									</p>
 								) }
 							</div>
+							{ 'range_slider' === facet.type && (
+								<div>
+									<TextControl
+										label={ __( 'Thresholds', 'sieve' ) }
+										help={ __(
+											'Optional, comma separated (e.g. 50, 100, 200). Shoppers then pick "From" and "To" from these values instead of typing.',
+											'sieve'
+										) }
+										value={
+											Array.isArray( facet.presets )
+												? facet.presets.join( ', ' )
+												: facet.presets ?? ''
+										}
+										onChange={ ( presets: string ) =>
+											updateFacet( index, { presets } )
+										}
+									/>
+								</div>
+							) }
 						</div>
 					</CardBody>
 				</Card>

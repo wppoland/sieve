@@ -32,6 +32,8 @@ final class Facet
         public readonly string $label,
         public readonly FacetType $type,
         public readonly string $source,
+        /** @var array<int, float> Thresholds a range facet offers as "from" / "to" choices; empty = number inputs. */
+        public readonly array $presets = [],
     ) {
     }
 
@@ -45,7 +47,31 @@ final class Facet
         $source = isset($data['source']) ? self::sanitizeSource((string) $data['source']) : '';
         $type = FacetType::tryFrom(isset($data['type']) ? (string) $data['type'] : '') ?? FacetType::Checkbox;
 
-        return new self($slug, $label, self::typeForSource($type, $source), $source);
+        $type = self::typeForSource($type, $source);
+
+        return new self($slug, $label, $type, $source, FacetType::RangeSlider === $type ? self::presets($data['presets'] ?? []) : []);
+    }
+
+    /**
+     * Range thresholds from a list or a comma separated string ("50, 100, 200"):
+     * non-negative numbers, each once, ascending. Anything else is dropped.
+     *
+     * @return array<int, float>
+     */
+    public static function presets(mixed $value): array
+    {
+        $items = is_array($value) ? $value : preg_split('/[\s,;]+/', (string) $value);
+        $numbers = [];
+        foreach (is_array($items) ? $items : [] as $item) {
+            $item = str_replace(',', '.', trim((string) $item));
+            if (is_numeric($item) && (float) $item >= 0) {
+                $numbers[] = (float) $item;
+            }
+        }
+        $numbers = array_values(array_unique($numbers, SORT_NUMERIC));
+        sort($numbers, SORT_NUMERIC);
+
+        return array_slice($numbers, 0, 20);
     }
 
     /**
@@ -81,7 +107,7 @@ final class Facet
     }
 
     /**
-     * @return array{slug: string, label: string, type: string, source: string}
+     * @return array{slug: string, label: string, type: string, source: string, presets: array<int, float>}
      */
     public function toArray(): array
     {
@@ -90,6 +116,7 @@ final class Facet
             'label' => $this->label,
             'type' => $this->type->value,
             'source' => $this->source,
+            'presets' => $this->presets,
         ];
     }
 

@@ -113,7 +113,7 @@ final class Settings
 
     /**
      * @param array<int|string, mixed> $facets
-     * @return array<int, array{slug: string, label: string, type: string, source: string}>
+     * @return array<int, array{slug: string, label: string, type: string, source: string, presets: array<int, float>}>
      */
     private function normalizeFacets(array $facets): array
     {
