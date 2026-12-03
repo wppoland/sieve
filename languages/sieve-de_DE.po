@@ -826,7 +826,9 @@ msgstr "Sortierung"
 #: build/admin.js:1
 msgid ""
 "Show the sort orders as a dropdown or as a row of buttons above the products."
-msgstr "Die Sortierungen als Dropdown oder als Reihe von Schaltflächen über den Produkten anzeigen."
+msgstr ""
+"Die Sortierungen als Dropdown oder als Reihe von Schaltflächen über den "
+"Produkten anzeigen."
 
 #: build/admin.js:1
 msgid "Buttons"
@@ -1004,6 +1006,30 @@ msgctxt "block keyword"
 msgid "product"
 msgstr "Produkt"
 
+#. translators: %s: amount, e.g. "50 zl".
+#: src/Service/FacetRenderer.php
+#, php-format
+msgid "From %s"
+msgstr "Ab %s"
+
+#. translators: %s: amount, e.g. "300 zl".
+#: src/Service/FacetRenderer.php
+#, php-format
+msgid "To %s"
+msgstr "Bis %s"
+
+#: resources/js/admin/index.tsx
+msgid "Thresholds"
+msgstr "Schwellenwerte"
+
+#: resources/js/admin/index.tsx
+msgid ""
+"Optional, comma separated (e.g. 50, 100, 200). Shoppers then pick \"From\" "
+"and \"To\" from these values instead of typing."
+msgstr ""
+"Optional, durch Kommas getrennt (z. B. 50, 100, 200). Kunden wählen dann "
+"\"Ab\" und \"Bis\" aus diesen Werten, statt Zahlen einzugeben."
+
 #~ msgid ""
 #~ "An A, Z bar that filters options by first letter. Good for brand lists."
 #~ msgstr ""
@@ -1069,23 +1095,3 @@ msgstr "Produkt"
 
 #~ msgid "product"
 #~ msgstr "product"
-
-#. translators: %s: amount, e.g. "50 zl".
-#: src/Service/FacetRenderer.php
-#, php-format
-msgid "From %s"
-msgstr "Ab %s"
-
-#. translators: %s: amount, e.g. "300 zl".
-#: src/Service/FacetRenderer.php
-#, php-format
-msgid "To %s"
-msgstr "Bis %s"
-
-#: resources/js/admin/index.tsx
-msgid "Thresholds"
-msgstr "Schwellenwerte"
-
-#: resources/js/admin/index.tsx
-msgid "Optional, comma separated (e.g. 50, 100, 200). Shoppers then pick \"From\" and \"To\" from these values instead of typing."
-msgstr "Optional, durch Kommas getrennt (z. B. 50, 100, 200). Kunden wählen dann \"Ab\" und \"Bis\" aus diesen Werten, statt Zahlen einzugeben."
