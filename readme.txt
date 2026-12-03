@@ -4,7 +4,7 @@ Tags: product filter, woocommerce product filter, woocommerce filter, ajax filte
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.3.12
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -183,6 +183,7 @@ Sieve is fully translatable and ships the `sieve.pot` template. Translations are
 * New: `sieve/before_facets` and `sieve/after_facets` actions let a theme add content, such as a category tree or a heading, to the filter column.
 * Fixed: a form inside a product card in the results (for example a sample order or add to cart form) could not be submitted, because the filter script blocked every form in the filter area.
 * Fixed: on phones the closed filter drawer left a dark shadow strip along the left edge of the screen.
+* Fixed: screen readers and accessibility checkers reported the filter option lists as broken lists. Each filter is now a named group (by its title) and its options stay a normal list.
 
 = 1.3.12 =
 * Removed an unused field from the PRO notice config that still carried old release wording.

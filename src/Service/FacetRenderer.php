@@ -61,16 +61,18 @@ final class FacetRenderer
         // A collapsible header: a real <button> wrapping the title with an
         // aria-expanded state and a chevron. Rendered open and inert without JS
         // (the frontend script wires the toggle), so it degrades gracefully and
-        // never hides options from no-JS or screen-reader-only users.
+        // never hides options from no-JS or screen-reader-only users. The body is
+        // the group of the facet's controls, named by the title; the option lists
+        // inside keep plain list semantics (a role on the <ul> would drop them).
         $bodyId = 'sieve-facet-' . $facet->slug . '-' . wp_unique_id();
 
         return sprintf(
             '<div class="sieve-facet sieve-facet--%1$s" data-sieve-facet="%2$s" data-sieve-source="%3$s">'
                 . '<button type="button" class="sieve-facet__toggle" aria-expanded="true" aria-controls="%6$s" data-sieve-facet-toggle>'
-                . '<span class="sieve-facet__title">%4$s</span>'
+                . '<span class="sieve-facet__title" id="%6$s-title">%4$s</span>'
                 . '<span class="sieve-facet__chevron" aria-hidden="true"></span>'
                 . '</button>'
-                . '<div class="sieve-facet__body" id="%6$s">%5$s</div>'
+                . '<div class="sieve-facet__body" id="%6$s" role="group" aria-labelledby="%6$s-title">%5$s</div>'
                 . '</div>',
             esc_attr($facet->type->value),
             esc_attr($facet->slug),
@@ -152,7 +154,7 @@ final class FacetRenderer
             );
         }
 
-        return '<ul class="sieve-choices" role="group">' . $items . '</ul>';
+        return '<ul class="sieve-choices">' . $items . '</ul>';
     }
 
     /**
@@ -401,7 +403,7 @@ final class FacetRenderer
             );
         }
 
-        return '<ul class="sieve-swatches" role="group">' . $items . '</ul>';
+        return '<ul class="sieve-swatches">' . $items . '</ul>';
     }
 
     private function swatchVisual(?string $taxonomy, string $value, string $label): string
@@ -596,7 +598,7 @@ final class FacetRenderer
             );
         }
 
-        return '<ul class="sieve-tree" role="group">' . $items . '</ul>';
+        return '<ul class="sieve-tree">' . $items . '</ul>';
     }
 
     /**
