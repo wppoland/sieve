@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Sieve - Faceted Filter for WooCommerce 0.9.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/sieve\n"
-"POT-Creation-Date: 2026-12-01T15:31:29+00:00\n"
+"POT-Creation-Date: 2026-12-04T13:39:13+00:00\n"
 "PO-Revision-Date: 2026-07-07 00:00+0000\n"
 "Last-Translator: motylanogha <szatkowski.mariusz@gmail.com>\n"
 "Language-Team: German <de@li.org>\n"
@@ -1030,6 +1030,20 @@ msgstr ""
 "Optional, durch Kommas getrennt (z. B. 50, 100, 200). Kunden wählen dann "
 "\"Ab\" und \"Bis\" aus diesen Werten, statt Zahlen einzugeben."
 
+#: src/Service/FilterEngine.php
+msgid "Previous page"
+msgstr "Vorherige Seite"
+
+#: src/Service/FilterEngine.php
+msgid "Next page"
+msgstr "Nächste Seite"
+
+#. translators: %s: link to the privacy notice
+#: src/Hook/AdminHooks.php:145
+#, php-format
+msgid "What this plugin stores and sends is described at %s."
+msgstr ""
+
 #~ msgid ""
 #~ "An A, Z bar that filters options by first letter. Good for brand lists."
 #~ msgstr ""
@@ -1095,11 +1109,3 @@ msgstr ""
 
 #~ msgid "product"
 #~ msgstr "product"
-
-#: src/Service/FilterEngine.php
-msgid "Previous page"
-msgstr "Vorherige Seite"
-
-#: src/Service/FilterEngine.php
-msgid "Next page"
-msgstr "Nächste Seite"

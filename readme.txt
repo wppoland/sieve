@@ -175,6 +175,12 @@ This uses Vite (admin and front-end scripts) and @wordpress/scripts (blocks). Th
 
 Sieve is fully translatable and ships the `sieve.pot` template. Translations are delivered by WordPress.org language packs from translate.wordpress.org, which is where Polish, German and Spanish are being contributed; the package itself carries no compiled translation files.
 
+== Privacy ==
+
+Sieve stores its settings, a product filter index and optional swatch colors and images in your WordPress database; it sets no cookies and sends no data off-site.
+
+Full details: [plogins.com/sieve/privacy/](https://plogins.com/sieve/privacy/)
+
 == Changelog ==
 
 = 1.5.1 =

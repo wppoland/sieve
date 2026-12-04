@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: Plugins - Sieve &#8211; Faceted Filter for WooCommerce - "
 "Stable (latest release)\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/sieve\n"
-"POT-Creation-Date: 2026-12-01T15:31:29+00:00\n"
+"POT-Creation-Date: 2026-12-04T13:39:13+00:00\n"
 "PO-Revision-Date: 2026-08-14 14:01:49+0000\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
@@ -817,7 +817,9 @@ msgstr "Sortowanie"
 #: build/admin.js:1
 msgid ""
 "Show the sort orders as a dropdown or as a row of buttons above the products."
-msgstr "Pokaż sposoby sortowania jako listę wyboru albo jako rząd przycisków nad produktami."
+msgstr ""
+"Pokaż sposoby sortowania jako listę wyboru albo jako rząd przycisków nad "
+"produktami."
 
 #: build/admin.js:1
 msgid "Buttons"
@@ -992,6 +994,44 @@ msgctxt "block keyword"
 msgid "product"
 msgstr "produkt"
 
+#. translators: %s: amount, e.g. "50 zl".
+#: src/Service/FacetRenderer.php
+#, php-format
+msgid "From %s"
+msgstr "Od %s"
+
+#. translators: %s: amount, e.g. "300 zl".
+#: src/Service/FacetRenderer.php
+#, php-format
+msgid "To %s"
+msgstr "Do %s"
+
+#: resources/js/admin/index.tsx
+msgid "Thresholds"
+msgstr "Progi"
+
+#: resources/js/admin/index.tsx
+msgid ""
+"Optional, comma separated (e.g. 50, 100, 200). Shoppers then pick \"From\" "
+"and \"To\" from these values instead of typing."
+msgstr ""
+"Opcjonalnie, po przecinku (np. 50, 100, 200). Klient wybiera wtedy \"Od\" i "
+"\"Do\" z tych wartości zamiast je wpisywać."
+
+#: src/Service/FilterEngine.php
+msgid "Previous page"
+msgstr "Poprzednia strona"
+
+#: src/Service/FilterEngine.php
+msgid "Next page"
+msgstr "Następna strona"
+
+#. translators: %s: link to the privacy notice
+#: src/Hook/AdminHooks.php:145
+#, php-format
+msgid "What this plugin stores and sends is described at %s."
+msgstr ""
+
 #~ msgid ""
 #~ "An A, Z bar that filters options by first letter. Good for brand lists."
 #~ msgstr ""
@@ -1031,31 +1071,3 @@ msgstr "produkt"
 #, php-format
 #~ msgid "od %d zł/rok"
 #~ msgstr "od %d zł/rok"
-
-#. translators: %s: amount, e.g. "50 zl".
-#: src/Service/FacetRenderer.php
-#, php-format
-msgid "From %s"
-msgstr "Od %s"
-
-#. translators: %s: amount, e.g. "300 zl".
-#: src/Service/FacetRenderer.php
-#, php-format
-msgid "To %s"
-msgstr "Do %s"
-
-#: resources/js/admin/index.tsx
-msgid "Thresholds"
-msgstr "Progi"
-
-#: resources/js/admin/index.tsx
-msgid "Optional, comma separated (e.g. 50, 100, 200). Shoppers then pick \"From\" and \"To\" from these values instead of typing."
-msgstr "Opcjonalnie, po przecinku (np. 50, 100, 200). Klient wybiera wtedy \"Od\" i \"Do\" z tych wartości zamiast je wpisywać."
-
-#: src/Service/FilterEngine.php
-msgid "Previous page"
-msgstr "Poprzednia strona"
-
-#: src/Service/FilterEngine.php
-msgid "Next page"
-msgstr "Następna strona"
