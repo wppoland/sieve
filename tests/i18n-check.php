@@ -1,7 +1,10 @@
 <?php
 
 /**
- * Every string in languages/<domain>.pot must be translated in every shipped .mo.
+ * Every string in languages/<domain>.pot must be translated in the pl_PL .mo; other
+ * locales come from GlotPress and may lag (owner rule 2026-12-04: only Polish,
+ * checked against the wp.org glossary, is translated here). Their .mo still has to
+ * exist with its admin.js JSON.
  *
  * The .mo files are what WordPress loads, so a .po that was updated but not
  * compiled fails here too. The bundled catalogues are what a git-archive build
@@ -66,9 +69,13 @@ foreach ($moFiles as $mo) {
         $str = substr($data, $int($tran + $i * 8 + 4), $int($tran + $i * 8));
         $map[$id] = $str;
     }
+    if (! str_ends_with(basename($mo), '-pl_PL.mo')) {
+        $missing = [];
+    } else {
     $missing = array_filter($keys, static fn (string $k): bool => trim(str_replace("\0", '', $map[$k] ?? '')) === '');
     foreach ($missing as $k) {
         fwrite(STDERR, basename($mo) . ': untranslated "' . str_replace("\4", '|', $k) . "\"\n");
+    }
     }
     $errors += count($missing);
 
@@ -84,4 +91,4 @@ if ($errors > 0) {
 }
 
 // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CLI script, not a page.
-echo 'OK: ' . count($keys) . ' strings translated in ' . count($moFiles) . " .mo files\n";
+echo 'OK: ' . count($keys) . ' strings, pl_PL complete, ' . count($moFiles) . " .mo files present\n";

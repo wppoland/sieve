@@ -1030,7 +1030,7 @@ msgstr "Następna strona"
 #: src/Hook/AdminHooks.php:145
 #, php-format
 msgid "What this plugin stores and sends is described at %s."
-msgstr ""
+msgstr "Informacje o tym, co ta wtyczka przechowuje i wysyła, znajdziesz na stronie %s."
 
 #~ msgid ""
 #~ "An A, Z bar that filters options by first letter. Good for brand lists."
