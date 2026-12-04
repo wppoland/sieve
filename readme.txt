@@ -4,7 +4,7 @@ Tags: product filter, woocommerce product filter, woocommerce filter, ajax filte
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.5.1
+Stable tag: 1.5.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -182,6 +182,9 @@ Sieve stores its settings, a product filter index and optional swatch colors and
 Full details: [plogins.com/sieve/privacy/](https://plogins.com/sieve/privacy/)
 
 == Changelog ==
+
+= 1.5.2 =
+* Tested with WooCommerce 11.3.
 
 = 1.5.1 =
 * Fixed: a long result list printed a link for every page (17 pages wrapped onto two rows). Pagination now shows the first and last page, the pages around the current one with "..." between, and previous and next arrows.
