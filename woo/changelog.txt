@@ -1,0 +1,4 @@
+*** Sieve - Faceted Filter for WooCommerce Changelog ***
+
+2026-12-04 - version 1.5.1
+* New - First release on the WooCommerce Marketplace.
