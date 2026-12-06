@@ -11,6 +11,9 @@ import { chromium, devices } from 'playwright';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = resolve(ROOT, '.wordpress-org');
+// Only screenshot 1 (the admin facet builder) is automated. Slots 2 to 5 are
+// captured by hand; readme.txt == Screenshots == describes all five.
+const TMP = resolve(ROOT, 'tmp');
 const BASE_URL = process.env.SIEVE_BASE_URL ?? 'http://localhost:8888';
 
 function runWp(command) {
@@ -35,6 +38,7 @@ function seedUrls() {
 
 async function main() {
 	mkdirSync(OUT, { recursive: true });
+	mkdirSync(TMP, { recursive: true });
 	const { filterUrl } = seedUrls();
 	const browser = await chromium.launch();
 
@@ -43,16 +47,16 @@ async function main() {
 		await desktop.goto(filterUrl, { waitUntil: 'networkidle' });
 		await desktop.locator('[data-sieve-app]').waitFor();
 		await desktop.locator('[data-sieve-results] ul.products li').first().waitFor();
-		await desktop.screenshot({ path: resolve(OUT, 'screenshot-4.png') });
-		console.log('Wrote screenshot-4.png (faceted filter)');
+		await desktop.screenshot({ path: resolve(TMP, 'storefront-filter.png') });
+		console.log('Wrote tmp/storefront-filter.png (faceted filter, not a readme screenshot)');
 
 		const mobile = await browser.newPage({ ...devices['iPhone 13'] });
 		await mobile.goto(filterUrl, { waitUntil: 'networkidle' });
 		await mobile.locator('[data-sieve-app]').waitFor();
 		await mobile.locator('[data-sieve-open]').click();
 		await mobile.locator('.sieve-app.is-drawer-open').waitFor();
-		await mobile.screenshot({ path: resolve(OUT, 'screenshot-5.png') });
-		console.log('Wrote screenshot-5.png (mobile drawer)');
+		await mobile.screenshot({ path: resolve(TMP, 'mobile-drawer.png') });
+		console.log('Wrote tmp/mobile-drawer.png (mobile drawer, not a readme screenshot)');
 
 		const admin = await browser.newPage({ viewport: { width: 1400, height: 900 } });
 		await admin.goto(`${BASE_URL}/wp-login.php`);

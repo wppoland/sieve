@@ -11,3 +11,6 @@
 /playwright-report/
 *~
 *.bak
+
+# local capture output
+/tmp/
