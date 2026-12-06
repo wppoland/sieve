@@ -43,16 +43,16 @@ async function main() {
 		await desktop.goto(filterUrl, { waitUntil: 'networkidle' });
 		await desktop.locator('[data-sieve-app]').waitFor();
 		await desktop.locator('[data-sieve-results] ul.products li').first().waitFor();
-		await desktop.screenshot({ path: resolve(OUT, 'screenshot-1.png') });
-		console.log('Wrote screenshot-1.png (faceted filter)');
+		await desktop.screenshot({ path: resolve(OUT, 'screenshot-4.png') });
+		console.log('Wrote screenshot-4.png (faceted filter)');
 
 		const mobile = await browser.newPage({ ...devices['iPhone 13'] });
 		await mobile.goto(filterUrl, { waitUntil: 'networkidle' });
 		await mobile.locator('[data-sieve-app]').waitFor();
 		await mobile.locator('[data-sieve-open]').click();
 		await mobile.locator('.sieve-app.is-drawer-open').waitFor();
-		await mobile.screenshot({ path: resolve(OUT, 'screenshot-2.png') });
-		console.log('Wrote screenshot-2.png (mobile drawer)');
+		await mobile.screenshot({ path: resolve(OUT, 'screenshot-5.png') });
+		console.log('Wrote screenshot-5.png (mobile drawer)');
 
 		const admin = await browser.newPage({ viewport: { width: 1400, height: 900 } });
 		await admin.goto(`${BASE_URL}/wp-login.php`);
@@ -61,8 +61,8 @@ async function main() {
 		await admin.click('#wp-submit');
 		await admin.goto(`${BASE_URL}/wp-admin/admin.php?page=sieve`, { waitUntil: 'networkidle' });
 		await admin.locator('#sieve-admin-root h2', { hasText: 'Facets' }).waitFor();
-		await admin.screenshot({ path: resolve(OUT, 'screenshot-3.png') });
-		console.log('Wrote screenshot-3.png (facet builder)');
+		await admin.screenshot({ path: resolve(OUT, 'screenshot-1.png') });
+		console.log('Wrote screenshot-1.png (facet builder)');
 	} finally {
 		await browser.close();
 	}
