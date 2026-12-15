@@ -180,6 +180,11 @@
 	color: var(--sieve-search-muted);
 }
 
+/* A category has no thumbnail: its name and count take the full row. */
+.sieve-search__item--category {
+	grid-template-columns: 1fr;
+}
+
 .sieve-search__item--category .sieve-search__name {
 	font-weight: 600;
 }
