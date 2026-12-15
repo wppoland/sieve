@@ -26,7 +26,8 @@
         "test:batching": "php tests/index-batching-test.php",
         "test:zero-counts": "php tests/zero-counts-test.php",
         "test:swatch": "php tests/swatch-fallback-test.php",
-        "test:meta-source": "php tests/meta-source-test.php"
+        "test:meta-source": "php tests/meta-source-test.php",
+        "test:category-words": "php tests/category-words-test.php"
     },
     "config": {
         "allow-plugins": {
