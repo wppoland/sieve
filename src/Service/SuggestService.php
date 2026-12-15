@@ -215,6 +215,32 @@ final class SuggestService
     }
 
     /**
+     * Every query word starts a word of the name, or shares its stem with one:
+     * a common prefix of 4+ letters that leaves at most 3 letters of the query
+     * word, so an inflected query ("deska taras") still finds "Deski tarasowe".
+     */
+    public static function wordsMatch(string $term, string $name): bool
+    {
+        $words = Normalizer::tokens($name);
+        foreach (Normalizer::tokens($term) as $token) {
+            $len = strlen($token);
+            $hit = false;
+            foreach ($words as $word) {
+                $common = strspn($token ^ $word, "\0");
+                if ($common === $len || ($common >= 4 && $common >= $len - 3)) {
+                    $hit = true;
+                    break;
+                }
+            }
+            if (! $hit) {
+                return false;
+            }
+        }
+
+        return [] !== $words;
+    }
+
+    /**
      * Product categories whose name partially matches the term, so a shopper can
      * jump straight to the filtered archive instead of an individual product.
      *
@@ -253,7 +279,7 @@ final class SuggestService
             if (! $cat instanceof \WP_Term) {
                 continue;
             }
-            if (! str_contains(Normalizer::fold($cat->name), $foldedTerm)) {
+            if (! str_contains(Normalizer::fold($cat->name), $foldedTerm) && ! self::wordsMatch($foldedTerm, $cat->name)) {
                 continue;
             }
             // Skip a category whose permalink cannot be resolved: it would
