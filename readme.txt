@@ -4,7 +4,7 @@ Tags: product filter, woocommerce product filter, woocommerce filter, ajax filte
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.5.4
+Stable tag: 1.5.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -182,6 +182,11 @@ Sieve stores its settings, a product filter index and optional swatch colors and
 Full details: [plogins.com/sieve/privacy/](https://plogins.com/sieve/privacy/)
 
 == Changelog ==
+
+= 1.5.5 =
+* Fixed: page 2 and further of a search results page listed the whole shop when the filters had no search field.
+* Fixed: the internal page context (sf_ctx_category, sf_ctx_shop) no longer ends up in the address bar.
+* Fixed: filter lists scrolled sideways and the filter arrows were cut off at the edge.
 
 = 1.5.4 =
 * Fixed: category suggestions in the predictive search squeezed their name into the thumbnail column.
