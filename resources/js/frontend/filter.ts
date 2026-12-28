@@ -82,12 +82,9 @@ ready( () => {
 
 function setup( app: HTMLElement ): void {
 	let timer: number | undefined;
-	// A page link opened directly (?sf_paged=3) renders that page; keep it as
+	// A page link opened directly (?sf_paged=3, /page/3/) renders that page; keep it as
 	// the state so a retry or a sort change starts from the right place.
-	app.dataset.paged =
-		new URLSearchParams( window.location.search ).get(
-			`${ PREFIX }paged`
-		) ?? '1';
+	app.dataset.paged = pageFromUrl( app );
 
 	const schedule = ( resetPage: boolean ): void => {
 		if ( resetPage ) {
@@ -921,7 +918,7 @@ function collectQuery( app: HTMLElement ): Record< string, string > {
 function hydrateFromUrl( app: HTMLElement ): void {
 	const params = new URLSearchParams( window.location.search );
 	resetAll( app );
-	app.dataset.paged = '1';
+	app.dataset.paged = pageFromUrl( app );
 
 	params.forEach( ( value, key ) => {
 		if ( ! key.startsWith( PREFIX ) ) {
@@ -929,7 +926,6 @@ function hydrateFromUrl( app: HTMLElement ): void {
 		}
 		const name = key.slice( PREFIX.length );
 		if ( 'paged' === name ) {
-			app.dataset.paged = value;
 			return;
 		}
 		if ( 'orderby' === name ) {
@@ -1071,7 +1067,7 @@ async function run( app: HTMLElement, pushHistory = true ): Promise< void > {
 		linkPages( app, query );
 
 		if ( pushHistory ) {
-			updateHistory( query );
+			updateHistory( app, query );
 		}
 	} catch ( error ) {
 		if ( ( error as Error ).name === 'AbortError' ) {
@@ -1288,15 +1284,42 @@ function setHtml( app: HTMLElement, selector: string, html: string ): void {
 	}
 }
 
-function updateHistory( query: Record< string, string > ): void {
-	window.history.pushState( {}, '', urlFor( query ) );
+function updateHistory(
+	app: HTMLElement,
+	query: Record< string, string >
+): void {
+	window.history.pushState( {}, '', urlFor( app, query ) );
+}
+
+/**
+ * Archives that page through the path (/category/page/2/) name the segment in
+ * data-sieve-page-base; elsewhere the page is the sf_paged parameter.
+ * @param app
+ */
+function pagePath( app: HTMLElement ): RegExp | null {
+	const base = app.dataset.sievePageBase;
+	return base
+		? new RegExp( `/${ base.replace( /[^\w-]/g, '\\$&' ) }/(\\d+)/?$` )
+		: null;
+}
+
+function pageFromUrl( app: HTMLElement ): string {
+	const path = pagePath( app );
+	return (
+		new URLSearchParams( window.location.search ).get(
+			`${ PREFIX }paged`
+		) ??
+		( path && window.location.pathname.match( path )?.[ 1 ] ) ??
+		'1'
+	);
 }
 
 /**
  * This page's address with the given Sieve params, keeping other plugins' params.
+ * @param app
  * @param query
  */
-function urlFor( query: Record< string, string > ): string {
+function urlFor( app: HTMLElement, query: Record< string, string > ): string {
 	const params = new URLSearchParams( window.location.search );
 	[ ...params.keys() ].forEach( ( key ) => {
 		if ( key.startsWith( PREFIX ) ) {
@@ -1310,10 +1333,21 @@ function urlFor( query: Record< string, string > ): string {
 			params.set( key, value );
 		}
 	} );
+	let pathname = window.location.pathname;
+	const path = pagePath( app );
+	if ( path ) {
+		const slash = pathname.endsWith( '/' ) ? '/' : '';
+		const page = params.get( `${ PREFIX }paged` );
+		params.delete( `${ PREFIX }paged` );
+		pathname = pathname.replace( path, '/' );
+		if ( page ) {
+			pathname = `${ pathname.replace( /\/$/, '' ) }/${
+				app.dataset.sievePageBase
+			}/${ page }${ slash }`;
+		}
+	}
 	const qs = params.toString();
-	return qs
-		? `${ window.location.pathname }?${ qs }`
-		: window.location.pathname;
+	return qs ? `${ pathname }?${ qs }` : pathname;
 }
 
 /**
@@ -1333,6 +1367,7 @@ function linkPages( app: HTMLElement, query: Record< string, string > ): void {
 		( link ) => {
 			const page = link.dataset.sievePage ?? '1';
 			link.href = urlFor(
+				app,
 				'1' === page
 					? state
 					: { ...state, [ `${ PREFIX }paged` ]: page }

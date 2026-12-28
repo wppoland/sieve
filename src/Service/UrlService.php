@@ -32,6 +32,11 @@ final class UrlService
         $search = '';
         $contextParams = $params;
 
+        // /category/page/3/: the page number sits in the path, not in sf_paged.
+        if ('' !== self::pageBase()) {
+            $paged = (int) get_query_var('paged') ?: $paged;
+        }
+
         foreach ($params as $key => $value) {
             $key = (string) $key;
             if (! str_starts_with($key, self::PREFIX)) {
@@ -69,6 +74,32 @@ final class UrlService
             'search' => $search,
             'context' => FacetContext::fromParams($contextParams),
         ];
+    }
+
+    /**
+     * WordPress's own page segment ("page") when this archive pages through the
+     * path (/category/page/2/), '' when page links carry ?sf_paged=N.
+     */
+    public static function pageBase(): string
+    {
+        if ((defined('REST_REQUEST') && REST_REQUEST) || is_search() || ! get_option('permalink_structure')
+            || ! function_exists('is_product_taxonomy') || (! is_shop() && ! is_product_taxonomy())) {
+            return '';
+        }
+
+        /**
+         * Whether result pages of this archive get WordPress addresses
+         * (/category/page/2/) instead of ?sf_paged=2. Turn it on where the
+         * archive lists its products with Sieve: the archive's own query then
+         * takes Sieve's page size, so both agree on which pages exist.
+         *
+         * @param bool $on Default false.
+         */
+        if (! apply_filters('sieve_path_pagination', false)) {
+            return '';
+        }
+
+        return (string) $GLOBALS['wp_rewrite']->pagination_base;
     }
 
     private function cleanScalar(mixed $value): string
