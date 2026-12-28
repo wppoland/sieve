@@ -1027,8 +1027,11 @@ async function run( app: HTMLElement, pushHistory = true ): Promise< void > {
 
 	const search = app.querySelector< HTMLInputElement >( '.sieve-search' );
 	const query = collectQuery( app );
-	if ( search?.value ) {
-		query[ `${ PREFIX }q` ] = search.value;
+	// Without a search field in the filters the page's own term stays: page 2 of
+	// the search results used to list the whole shop.
+	const term = search ? search.value : app.dataset.sieveTerm;
+	if ( term ) {
+		query[ `${ PREFIX }q` ] = term;
 	}
 
 	const results = app.querySelector< HTMLElement >( '[data-sieve-results]' );
@@ -1300,8 +1303,10 @@ function urlFor( query: Record< string, string > ): string {
 			params.delete( key );
 		}
 	} );
+	// The page context (sf_ctx_*) is for the REST request only; the address
+	// itself says which category this is.
 	Object.entries( query ).forEach( ( [ key, value ] ) => {
-		if ( value ) {
+		if ( value && ! key.startsWith( `${ PREFIX }ctx_` ) ) {
 			params.set( key, value );
 		}
 	} );
@@ -1320,10 +1325,7 @@ function urlFor( query: Record< string, string > ): string {
 function linkPages( app: HTMLElement, query: Record< string, string > ): void {
 	const state: Record< string, string > = {};
 	Object.entries( query ).forEach( ( [ key, value ] ) => {
-		if (
-			! key.startsWith( `${ PREFIX }ctx_` ) &&
-			`${ PREFIX }paged` !== key
-		) {
+		if ( `${ PREFIX }paged` !== key ) {
 			state[ key ] = value;
 		}
 	} );

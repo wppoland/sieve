@@ -267,6 +267,9 @@ final class FilterEngine
         $categoryId = isset($context['category_id']) ? max(0, (int) $context['category_id']) : 0;
         $ctxAttr    = $categoryId > 0 ? ' data-sieve-ctx-category="' . esc_attr((string) $categoryId) . '"' : '';
         $ctxAttr   .= ! empty($context['is_shop']) ? ' data-sieve-ctx-shop="1"' : '';
+        // A search results page without a search facet has no field to read the term from.
+        $term       = (string) ($this->request['search'] ?? '');
+        $ctxAttr   .= '' !== $term ? ' data-sieve-term="' . esc_attr($term) . '"' : '';
 
         $layout      = isset($config['layout']) ? sanitize_key((string) $config['layout']) : 'sidebar';
         $layoutClass = match ($layout) {

@@ -137,6 +137,7 @@ aside .sieve-app li {
 	flex: 0 0 auto;
 	width: 0.6em;
 	height: 0.6em;
+	margin-inline-end: 0.2em; /* the rotated square is wider than its box and was cut off at the edge */
 	border-inline-end: 2px solid currentColor;
 	border-block-end: 2px solid currentColor;
 	transform: rotate(45deg);
@@ -154,8 +155,9 @@ aside .sieve-app li {
 
 .sieve-choices {
 	list-style: none !important;
-	margin: 0 !important;
-	padding: 0 !important;
+	/* Room for the rows' own -0.5rem margins: without it the list also scrolled sideways. */
+	margin: 0 -0.5rem !important;
+	padding: 0 0.5rem !important;
 	max-height: 16rem;
 	overflow-y: auto;
 	scrollbar-width: thin;
