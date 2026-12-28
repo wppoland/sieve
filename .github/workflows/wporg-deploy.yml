@@ -7,7 +7,7 @@ name: Deploy to wordpress.org
 # tag in readme.txt all carry the same version, so a stray tag cannot ship a
 # different release than the one prepared.
 #
-# Requires the repository secrets SVN_USERNAME and SVN_PASSWORD (a wordpress.org
+# Requires the repository secrets WPORG_SVN_USERNAME and WPORG_SVN_PASSWORD (a wordpress.org
 # account allowed to commit to plugins.svn.wordpress.org/sieve).
 
 on:
@@ -66,8 +66,8 @@ jobs:
         with:
           generate-zip: true
         env:
-          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
-          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SVN_USERNAME: ${{ secrets.WPORG_SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.WPORG_SVN_PASSWORD }}
           SLUG: sieve
           VERSION: ${{ steps.version.outputs.version }}
           ASSETS_DIR: .wordpress-org
