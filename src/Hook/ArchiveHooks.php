@@ -33,6 +33,12 @@ final class ArchiveHooks implements HasHooks
 
     public function filterLoop(\WP_Query $query): void
     {
+        // Paging through the path: WordPress decides whether page N exists, so
+        // its query needs the page size of the grid.
+        if ($query->is_main_query() && '' !== UrlService::pageBase()) {
+            $query->set('posts_per_page', $this->engine->perPage());
+        }
+
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only public filter state.
         $params = map_deep(wp_unslash($_GET), 'sanitize_text_field');
         $request = $this->url->parse(is_array($params) ? $params : []);

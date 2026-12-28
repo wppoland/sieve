@@ -4,7 +4,7 @@ Tags: product filter, woocommerce product filter, woocommerce filter, ajax filte
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.5.5
+Stable tag: 1.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -134,7 +134,7 @@ Use the `[sieve]` shortcode or the "Sieve Filter" block. Both render the facets,
 Yes. In the Sieve settings, set Sorting to Buttons and tick the sort orders to show (for example popularity and the two price orders). The buttons work with the keyboard, keep the `sf_orderby` parameter in the address, and still sort the products when JavaScript is off.
 
 = Can search engines reach page 2 and beyond? =
-Yes. Page numbers are links to a real address, for example `?sf_paged=2`, with the active filters, search and sorting added only when they are set. The page loads that results page directly; with JavaScript the click updates the grid in place.
+Yes. Page numbers are links to a real address, for example `?sf_paged=2`, with the active filters, search and sorting added only when they are set. The page loads that results page directly; with JavaScript the click updates the grid in place. A theme can switch an archive to WordPress addresses (`/category/page/2/`) with `add_filter( 'sieve_path_pagination', '__return_true' );`.
 
 = Can a theme add content to the filter column? =
 Yes, with two actions fired inside the filter form on the page load: `sieve/before_facets` before the facets list and `sieve/after_facets` after it. Both receive the page context (`is_shop`, `category_id`, `user_roles`). The output stays in place when the filters update. Example:
@@ -182,6 +182,9 @@ Sieve stores its settings, a product filter index and optional swatch colors and
 Full details: [plogins.com/sieve/privacy/](https://plogins.com/sieve/privacy/)
 
 == Changelog ==
+
+= 1.6.0 =
+* New: with the `sieve_path_pagination` filter an archive that lists its products with Sieve uses WordPress page addresses (`/category/page/2/`) for its result pages instead of `?sf_paged=2`, so SEO plugins print the right title and canonical address for each page. Off by default.
 
 = 1.5.5 =
 * Fixed: page 2 and further of a search results page listed the whole shop when the filters had no search field.

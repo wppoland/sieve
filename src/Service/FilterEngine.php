@@ -271,6 +271,9 @@ final class FilterEngine
         $term       = (string) ($this->request['search'] ?? '');
         $ctxAttr   .= '' !== $term ? ' data-sieve-term="' . esc_attr($term) . '"' : '';
 
+        $pageBase   = UrlService::pageBase();
+        $ctxAttr   .= '' !== $pageBase ? ' data-sieve-page-base="' . esc_attr($pageBase) . '"' : '';
+
         $layout      = isset($config['layout']) ? sanitize_key((string) $config['layout']) : 'sidebar';
         $layoutClass = match ($layout) {
             'stacked' => ' sieve-app--stacked',
@@ -668,6 +671,16 @@ final class FilterEngine
         $path = '';
         if (! (defined('REST_REQUEST') && REST_REQUEST) && isset($_SERVER['REQUEST_URI'])) {
             $path = (string) wp_parse_url(esc_url_raw(wp_unslash($_SERVER['REQUEST_URI'])), PHP_URL_PATH);
+        }
+
+        $base = UrlService::pageBase();
+        if ('' !== $base) {
+            $path = (string) preg_replace('#/' . preg_quote($base, '#') . '/\d+/?$#', '/', $path);
+            $page = (int) ($params[UrlService::PREFIX . 'paged'] ?? 1);
+            unset($params[UrlService::PREFIX . 'paged']);
+            if ($page > 1) {
+                $path = user_trailingslashit(trailingslashit($path) . $base . '/' . $page, 'paged');
+            }
         }
 
         $query = http_build_query($params, '', '&', PHP_QUERY_RFC3986);
